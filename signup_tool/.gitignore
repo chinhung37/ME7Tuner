@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+people.csv
+people_template.csv
