@@ -43,6 +43,31 @@ python3 gform_signup.py submit "https://forms.gle/本週連結" --csv people.csv
 
 程式會逐筆送出並顯示每筆 ✓成功 / ✗失敗，最後給總數。
 
+## 進階：自己建一個「測試表單」+ 後台檢查
+
+不想拿正式報名表來試（怕送錯、或連結只開幾分鐘）？
+可以建一個**欄位一模一樣的測試表單**，回覆連到一張 Google 試算表當「後台」，
+這樣用本工具送進去後，打開試算表就能逐欄檢查內容對不對。
+
+用的是 Google Apps Script，**不用申請任何 API 金鑰**：
+
+1. 連結一開時，先跑 inspect（它會多產生一個 `test_form_fields.js`）：
+   ```bash
+   python3 gform_signup.py inspect "https://forms.gle/本週連結"
+   ```
+2. 打開 <https://script.google.com> → 新增專案，把 `make_test_form.gs` 整段貼進去。
+3. 用 `test_form_fields.js` 的內容，**取代** `make_test_form.gs` 裡的 `var FIELDS = [...]` 那一段。
+4. 上方選 `createTestForm` → 執行（第一次會要授權，按允許）。
+5. 看「執行紀錄 (Logs)」，會印出：
+   - **測試表單填寫網址** ← 拿這個網址給本工具的 `submit` 用
+   - **後台試算表網址** ← 打開它檢查送進來的每一欄
+6. 對著測試表單批次送，再開試算表核對：
+   ```bash
+   python3 gform_signup.py submit "測試表單填寫網址" --csv people.csv
+   ```
+
+確認資料都正確後，正式報名時再把網址換成當週真正的報名連結即可。
+
 ## 小提醒
 
 - 連結只開幾分鐘，建議**步驟 1、2 事前做好**，連結一開直接跑步驟 3。

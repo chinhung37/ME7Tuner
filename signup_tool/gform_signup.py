@@ -198,6 +198,23 @@ def cmd_inspect(args):
     print("請把每位報名者填成一列（第一列是欄位標題，不要動），存成 people.csv。")
     print("核取/可複選欄位要填多個值時，用 | 分隔，例如：選項A|選項B")
 
+    # 順便輸出「測試表單」用的欄位定義（貼進 Apps Script make_test_form.gs）
+    defs = []
+    for f in fields:
+        defs.append({
+            "type": f["type"],
+            "label": column_name(f),
+            "required": f["required"],
+            "options": f["options"],
+        })
+    js_out = args.fields_out or "test_form_fields.js"
+    with open(js_out, "w", encoding="utf-8") as fp:
+        fp.write("// 由 gform_signup.py inspect 自動產生\n")
+        fp.write("// 複製整段，貼進 make_test_form.gs 取代裡面的 var FIELDS = [...]\n")
+        fp.write("var FIELDS = " + json.dumps(defs, ensure_ascii=False, indent=2) + ";\n")
+    print(f"已產生測試表單欄位定義：{js_out}")
+    print("（要建測試表單時，把這檔內容貼進 make_test_form.gs，詳見 README）")
+
 
 # ---------------- submit ----------------
 
@@ -327,6 +344,7 @@ def main():
     pi = sub.add_parser("inspect", help="讀取表單欄位並產生 CSV 範本")
     pi.add_argument("url", help="表單連結 (forms.gle/... 或 docs.google.com/forms/...)")
     pi.add_argument("--out", help="輸出 CSV 範本檔名 (預設 people_template.csv)")
+    pi.add_argument("--fields-out", help="輸出測試表單欄位定義檔名 (預設 test_form_fields.js)")
     pi.set_defaults(func=cmd_inspect)
 
     ps = sub.add_parser("submit", help="讀取 CSV 並批次送出報名")
